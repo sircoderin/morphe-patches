@@ -11,7 +11,7 @@ object Constants {
         apkFileType = ApkFileType.APK,
         appIconColor = 0x4F46E5,
         targets = listOf(
-            // Added automatically when a new release appeared (not hand-tested).
+            // Verified on device: all three patches apply and work (fixes 1.42.0's unscrollable assistant search and blank icons).
             AppTarget(version = "1.42.1"),
             // Added automatically when a new release appeared (not hand-tested).
             AppTarget(version = "1.42.0"),

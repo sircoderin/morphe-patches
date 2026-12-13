@@ -12,7 +12,7 @@ Small UX fixes for apps I use, packaged as a Morphe patch bundle.
 - **Search fade-in**: the overlay fades and gently scales in when it opens, mirroring the close animation, instead of popping in.
 - **Clean search on reopen**: swiping down for the search again (for example after launching an app from it and going Home) always starts a clean search with the keyboard open. Going back to the search with Back from an app you launched from it keeps what you typed. Before, what you got depended only on time: under 5 s the old query stayed, over 5 s it flashed and was cleared, and either way the keyboard stayed closed.
 
-Tested on Kvaesitso 1.41.0 (official GitHub release).
+Tested on Kvaesitso 1.42.1 and 1.41.0 (official GitHub releases).
 
 ### Twilight
 
