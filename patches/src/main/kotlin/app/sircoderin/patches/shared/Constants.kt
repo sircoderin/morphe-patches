@@ -32,6 +32,8 @@ object Constants {
         appIconColor = 0xC62828,
         targets = listOf(
             // Added automatically when a new release appeared (not hand-tested).
+            AppTarget(version = "15.6"),
+            // Added automatically when a new release appeared (not hand-tested).
             AppTarget(version = "15.4"),
             // Developed and verified against this version.
             AppTarget(version = "14.32"),
