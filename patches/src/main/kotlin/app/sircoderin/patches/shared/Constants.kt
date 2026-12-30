@@ -11,6 +11,8 @@ object Constants {
         apkFileType = ApkFileType.APK,
         appIconColor = 0x4F46E5,
         targets = listOf(
+            // Added automatically when a new release appeared (not hand-tested).
+            AppTarget(version = "1.42.2"),
             // Verified on device: all three patches apply and work (fixes 1.42.0's unscrollable assistant search and blank icons).
             AppTarget(version = "1.42.1"),
             // Added automatically when a new release appeared (not hand-tested).
@@ -29,6 +31,8 @@ object Constants {
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xC62828,
         targets = listOf(
+            // Added automatically when a new release appeared (not hand-tested).
+            AppTarget(version = "15.4"),
             // Developed and verified against this version.
             AppTarget(version = "14.32"),
             // The patched classes are unobfuscated; likely fine on nearby versions.
@@ -43,6 +47,8 @@ object Constants {
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x1DB954,
         targets = listOf(
+            // Added automatically when a new release appeared (not hand-tested).
+            AppTarget(version = "9.2.10.3040"),
             // Added automatically when a new release appeared (not hand-tested).
             AppTarget(version = "9.2.8.2987"),
             // Added automatically when a new release appeared (not hand-tested).
