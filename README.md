@@ -22,9 +22,17 @@ Tested on Kvaesitso 1.42.1 and 1.41.0 (official GitHub releases).
 
 Grant Twilight **All files access** after installing (Settings → Apps → Twilight → Permissions), so it can edit screenshots. Tested on Twilight 14.32 (Play Store release).
 
+### OpenLumen
+
+[OpenLumen](https://github.com/SysAdminDoc/OpenLumen) is an open-source screen filter. Without root it tints the screen with an overlay, and that overlay ends up in screenshots.
+
+- **Clean screenshots**: marks the overlay so Android leaves it out of screenshots and screen recordings. Nothing is edited afterwards and no extra permission is needed. Needs Android 12 or later.
+
+The patched app is signed with a different key than the official one, so uninstall the official OpenLumen first (About → Export backup keeps your settings). Tested on OpenLumen 0.9.0 (official GitHub release).
+
 ### New app versions
 
-A daily GitHub Action checks for new stable releases of the patched apps (Kvaesitso on GitHub, Twilight on APKMirror). When one appears, it is added to the supported versions and a new patch release is published, so Morphe Manager shows "App update available". Versions added this way are not hand-tested. If a new version breaks a patch, patching fails and the installed app stays as it is.
+A daily GitHub Action checks for new stable releases of the patched apps (Kvaesitso and OpenLumen on GitHub, Twilight on APKMirror). When one appears, it is added to the supported versions and a new patch release is published, so Morphe Manager shows "App update available". Versions added this way are not hand-tested. If a new version breaks a patch, patching fails and the installed app stays as it is.
 
 ### Spotify
 
