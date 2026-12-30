@@ -8,7 +8,8 @@ in Constants.kt, add it as a supported AppTarget. Morphe Manager then shows
 "App update available" for the patched app once the next release is published.
 
 Writes `changed=true|false` and `message=<commit subject>` to $GITHUB_OUTPUT.
-Exits non-zero if a feed can't be read, so a broken check fails loudly.
+If an app's source can't be read, the other apps are still updated, and the
+script exits non-zero at the end, so a broken check fails loudly.
 """
 import os
 import re
@@ -156,32 +157,46 @@ def latest_feed_version(app):
     return max(versions, key=vkey)
 
 
+def add_new_version(src, app):
+    """Check one app. Returns (src, version), with version None when there is nothing to add."""
+    start = src.index(f"val {app['constant']} = Compatibility(")
+    end = src.index("\n    )", start)
+    block = src[start:end]
+    listed = re.findall(r'AppTarget\(version = "([^"]+)"', block)
+    newest_listed = max(listed, key=vkey) if listed else None
+    latest = latest_version(app, newest_listed)
+    if latest is None:
+        print(f"{app['name']}: nothing to add, newest supported {newest_listed}")
+        return src, None
+    print(f"{app['name']}: feed {latest}, newest supported {newest_listed}")
+    if newest_listed and vkey(latest) <= vkey(newest_listed):
+        return src, None
+    # Insert as the first entry of `targets = listOf(`, above any existing comments.
+    anchor = re.search(r"targets = listOf\(\n(\s*)", block)
+    if anchor is None:
+        raise RuntimeError(f"no `targets = listOf(` in {app['constant']}")
+    indent = anchor.group(1)
+    line = (f"// Added automatically when a new release appeared (not hand-tested).\n"
+            f'{indent}AppTarget(version = "{latest}"),\n{indent}')
+    block = block[:anchor.end()] + line + block[anchor.end():]
+    return src[:start] + block + src[end:], latest
+
+
 def main():
     src = open(CONSTANTS, encoding="utf-8").read()
     added = []
+    failed = []
     for app in APPS:
-        start = src.index(f"val {app['constant']} = Compatibility(")
-        end = src.index("\n    )", start)
-        block = src[start:end]
-        listed = re.findall(r'AppTarget\(version = "([^"]+)"', block)
-        newest_listed = max(listed, key=vkey) if listed else None
-        latest = latest_version(app, newest_listed)
-        if latest is None:
-            print(f"{app['name']}: nothing to add, newest supported {newest_listed}")
+        try:
+            src, version = add_new_version(src, app)
+        except Exception as e:
+            # Keep going, so one broken source doesn't hold back the other apps.
+            where = f" ({e.url})" if isinstance(e, urllib.error.HTTPError) else ""
+            print(f"::error::{app['name']}: {e}{where}")
+            failed.append(app["name"])
             continue
-        print(f"{app['name']}: feed {latest}, newest supported {newest_listed}")
-        if newest_listed and vkey(latest) <= vkey(newest_listed):
-            continue
-        # Insert as the first entry of `targets = listOf(`, above any existing comments.
-        anchor = re.search(r"targets = listOf\(\n(\s*)", block)
-        if anchor is None:
-            raise RuntimeError(f"{app['name']}: no `targets = listOf(` in {app['constant']}")
-        indent = anchor.group(1)
-        line = (f"// Added automatically when a new release appeared (not hand-tested).\n"
-                f'{indent}AppTarget(version = "{latest}"),\n{indent}')
-        block = block[:anchor.end()] + line + block[anchor.end():]
-        src = src[:start] + block + src[end:]
-        added.append((app, latest))
+        if version:
+            added.append((app, version))
 
     if added:
         open(CONSTANTS, "w", encoding="utf-8").write(src)
@@ -195,11 +210,12 @@ def main():
         with open(out, "a") as f:
             f.write(f"changed={'true' if added else 'false'}\n")
             f.write(f"message={msg}\n")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except Exception as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)
