@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/sircoderin/morphe-patches/compare/v1.3.12...v1.4.0) (2026-12-30)
+
+### ✨ New Features
+
+* **openlumen:** keep the overlay tint out of screenshots ([4878344](https://github.com/sircoderin/morphe-patches/commit/4878344a88d2895baf68c903e30b1cf014b8dc1a))
+
 ## [1.4.0-dev.1](https://github.com/sircoderin/morphe-patches/compare/v1.3.12...v1.4.0-dev.1) (2026-12-30)
 
 ### ✨ New Features
