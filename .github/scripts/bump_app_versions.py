@@ -39,6 +39,13 @@ APPS = [
         "repo": "MM2-0/Kvaesitso",
     },
     {
+        "name": "OpenLumen",
+        "scope": "openlumen",
+        "constant": "COMPATIBILITY_OPENLUMEN",
+        "source": "github",
+        "repo": "SysAdminDoc/OpenLumen",
+    },
+    {
         # APKMirror's Spotify pages answer scripts with a Cloudflare challenge (403), and Uptodown returns 404 to
         # GitHub's runners (since 2026-12-27). APKCube has an API, but may also list beta builds. So: read versions
         # from APKCube, and add one only once Morphe Manager's download button for it leads to APKMirror (where the

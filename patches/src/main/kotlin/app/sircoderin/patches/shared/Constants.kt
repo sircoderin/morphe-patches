@@ -42,6 +42,19 @@ object Constants {
         )
     )
 
+    val COMPATIBILITY_OPENLUMEN = Compatibility(
+        name = "OpenLumen",
+        packageName = "com.openlumen",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0x6750A4,
+        targets = listOf(
+            // Verified on device (Android 17) against the official GitHub release.
+            AppTarget(version = "0.9.0"),
+            // Class names are obfuscated, but the fingerprint keys on a log message; may survive other versions.
+            AppTarget(version = null, isExperimental = true),
+        )
+    )
+
     val COMPATIBILITY_SPOTIFY = Compatibility(
         name = "Spotify",
         packageName = "com.spotify.music",
