@@ -1,7 +1,7 @@
 name: Support new app versions
 
-# Once a day, check the patched apps' release sources (APKMirror feed or the
-# project's GitHub releases) for new versions. When one
+# Once a day, check the patched apps' release sources (APKMirror feed, APKCube
+# API or the project's GitHub releases) for new versions. When one
 # appears, add it to the supported versions on main and start a release, so
 # Morphe Manager shows "App update available".
 
@@ -30,6 +30,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APKCUBE_API_KEY: ${{ secrets.APKCUBE_API_KEY }}
         run: python3 .github/scripts/bump_app_versions.py
 
       - name: Commit and push
