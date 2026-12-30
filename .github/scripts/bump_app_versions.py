@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Add newly released app versions to the patches' supported versions.
 
-For each tracked app, read its release source (an APKMirror feed, Uptodown's
-versions page, or the project's GitHub releases). If the newest stable
+For each tracked app, read its release source (an APKMirror feed, APKCube's
+API, or the project's GitHub releases). If the newest stable
 version is newer than every version listed in that app's Compatibility block
 in Constants.kt, add it as a supported AppTarget. Morphe Manager then shows
 "App update available" for the patched app once the next release is published.
@@ -39,15 +39,14 @@ APPS = [
         "repo": "MM2-0/Kvaesitso",
     },
     {
-        # APKMirror's Spotify pages answer scripts with a Cloudflare challenge (403), and its list mixes in
-        # unlabeled test builds. Uptodown lists only regular releases, but from the first day of a staged rollout.
-        # So: read versions from Uptodown, and add one only once Morphe Manager's download button for it leads to
-        # APKMirror (where the APK is signature-checked).
+        # APKMirror's Spotify pages answer scripts with a Cloudflare challenge (403), and Uptodown returns 404 to
+        # GitHub's runners (since 2026-12-27). APKCube has an API, but may also list beta builds. So: read versions
+        # from APKCube, and add one only once Morphe Manager's download button for it leads to APKMirror (where the
+        # APK is signature-checked).
         "name": "Spotify",
         "scope": "spotify",
         "constant": "COMPATIBILITY_SPOTIFY",
-        "source": "uptodown",
-        "page": "https://spotify.en.uptodown.com/android/versions",
+        "source": "apkcube",
         "package": "com.spotify.music",
         "require_apkmirror": True,
     },
@@ -109,17 +108,24 @@ def manager_download_url(package, version):
     raise RuntimeError(f"Morphe API kept redirecting for {package} {version}")
 
 
-def latest_uptodown_version(app, newest_listed):
-    """Newest version on Uptodown's versions page; with require_apkmirror, the newest one that Morphe Manager
-    would download from APKMirror. Returns None when there is nothing newer than newest_listed to add."""
-    req = urllib.request.Request(app["page"], headers={"User-Agent": "Mozilla/5.0"})
+def latest_apkcube_version(app, newest_listed):
+    """Newest version APKCube holds; with require_apkmirror, the newest one that Morphe Manager would download
+    from APKMirror. Returns None when there is nothing newer than newest_listed to add."""
+    key = os.environ.get("APKCUBE_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("APKCUBE_API_KEY is not set")
+    # The API's call for update checkers; costs 0 credits. Docs: https://apkcube.com/api/v1/openapi.json
+    req = urllib.request.Request(
+        "https://apkcube.com/api/v1/apps/availability",
+        data=json.dumps({"packageNames": [app["package"]]}).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "User-Agent": "bump-app-versions"})
     with urllib.request.urlopen(req, timeout=30) as r:
-        html = r.read().decode("utf-8", "replace")
-    # Each entry looks like <... class="version">9.2.4.2644</...>.
-    versions = {v.strip() for v in re.findall(r'class="version"[^>]*>([^<]*)<', html)}
+        items = json.load(r)["items"]
+    versions = {v["versionName"] for i in items if i["packageName"] == app["package"] for v in i["versions"]}
     versions = sorted((v for v in versions if VERSION_RE.match(v)), key=vkey, reverse=True)
     if not versions:
-        raise RuntimeError(f"{app['name']}: no versions found on {app['page']}")
+        raise RuntimeError(f"no versions of {app['package']} on APKCube")
     for v in versions:
         if newest_listed and vkey(v) <= vkey(newest_listed):
             break
@@ -135,8 +141,8 @@ def latest_uptodown_version(app, newest_listed):
 def latest_version(app, newest_listed):
     if app["source"] == "github":
         return latest_github_version(app)
-    if app["source"] == "uptodown":
-        return latest_uptodown_version(app, newest_listed)
+    if app["source"] == "apkcube":
+        return latest_apkcube_version(app, newest_listed)
     return latest_feed_version(app)
 
 
